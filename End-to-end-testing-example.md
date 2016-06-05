@@ -2,7 +2,7 @@
 
 > You should be familiar with [`clojure.test`](https://clojure.github.io/clojure/clojure.test-api.html), async tests in `cljs.test`, `doo`, fixtures, [CORS](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing), and ideally [Component](https://github.com/stuartsierra/component).
 
-Our objective is to run ClojureScript frontend tests that communicate with a Clojure backend system through the network (e.g. through HTTP). If our system is comprised of a Clojure REST API and a ClojureScript SPA, it would be an End to End tests.
+Our objective is to run ClojureScript frontend tests that communicate with a Clojure backend system through the network (e.g. through HTTP). If our system is comprised of a Clojure REST API and a ClojureScript SPA, it would be an End to End test.
 
 ### Clojure Setup (backend)
 
