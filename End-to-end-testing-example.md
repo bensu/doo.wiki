@@ -134,4 +134,6 @@ The ClojureScript tests start the app (with `render-app`) and check after one se
                  1000)))
 ```
 
+## Running the tests
+
 Having all that setup, to run the tests we use `lein test`.
