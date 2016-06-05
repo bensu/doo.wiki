@@ -8,7 +8,7 @@ Our objective is to run ClojureScript frontend tests that communicate with a Clo
 
 From Clojure (`clojure.test`) we will:
 
-1. Start the Clojure system with CORS.
+1. Start the Clojure system with allowing CORS requests.
 2. Compile the ClojureScript tests and run them pointing to the Clojure backend.
 3. Stop the Clojure system.
 
@@ -31,9 +31,8 @@ Steps 1 and 3 are done in a fixture, and step 2 is the `end-to-end-suite`.
                        :asset-path "out"
                        :optimizations :none}]
     ;; Compile the ClojureScript tests
-    (binding [*print-length* nil]
-      (cljs/build (apply cljs/inputs ["src/cljs" "test/cljs" "test/cljs-app-config"]) compiler-opts))
-    ;; Run the tests and check the result
+    (cljs/build (apply cljs/inputs ["src/cljs" "test/cljs" "test/cljs-app-config"]) compiler-opts)
+    ;; Run the ClojureScript tests and check the result
     (is (zero? (:exit (doo/run-script :phantom compiler-opts {}))))))
 ```
 
@@ -55,22 +54,15 @@ If the backend system uses Stuart Sierra's [component](https://github.com/stuart
       (component/stop system)))) ;; 3. Stop the backend system
 ```
 
-The code above uses [Ring CORS](https://github.com/r0man/ring-cors) in order to allow AJAX calls made by the runner
-which runs the test from a local file. Although the example uses
-[Duct components](https://github.com/weavejester/duct/wiki/Components), idea is to pass in CORS middleware at testing time.
+#### Why CORS is necessary
 
-#### Why is CORS necessary
-
-In production, the compiled js files are served from a url and communicate with that same url (i.e. www.yourgreatsite.com). This is not true when testing with `doo` where the compiled js files are grabbed from the file system. Then the JavaScript files are loaded from `fs` while the REST endpoints are in `localhost`. For security reasons, a JavaScript file is only allowed to communicate with the url that served it unless CORS is allowed.
+In production, the compiled js files are served from a url and communicate with that same url (i.e. www.yourgreatsite.com). This is not true when testing with `doo` where the compiled js files are grabbed from the file system. Then the JavaScript files are loaded from `fs` while the REST endpoints are in `localhost`. For security reasons, a JavaScript file is only allowed to communicate with the url that served it unless CORS is allowed. `warp-cors` from [Ring CORS](https://github.com/r0man/ring-cors) is a ring middleware that allows CORS requests, and in general should not be allowed in production.
 
 ### ClojureScript Setup (frontend)
 
-To run the end to end tests we need to point ClojureScript to the test Clojure system's url, make some network requests, and check they are what was expected.
+In the frontend, we need to point ClojureScript to the test Clojure system's url, make some network requests, and check everything works as expected.
 
-Provide base url for the app under test in `test/cljs_app_config/my_app/config.cljs` (use a different base url at
-production time by providing one in production sources e.g. `src/cljs_app_config/my_app/config.cljs`):
-
-We point the network requests to the test system's url (same port). To have different `base-url` for production we can have two different `my-app.config` files, one that is required for the test build (`env/test/my_app/config.cljs`) and the other for the production build (`env/prod/my_app/config.cljs`):
+We point the network requests to the test system's url (same port). To have different `base-url` for production and testing we can have two different `my-app.config` files, one that is required for the test build (`env/test/my_app/config.cljs`) and the other for the production build (`env/prod/my_app/config.cljs`):
 
 ```clojure
 (ns my-app.config)
@@ -88,7 +80,7 @@ We add the usual `doo` runner detailing which namespaces have end-to-end tests:
 (doo-tests 'my-app.e2e-test)
 ```
 
-The ClojureScript app requests data from the backend service and renders it (using `reagent`).
+The ClojureScript app requests data from the backend service and renders it (using `reagent`):
 
 ```clojure
 (ns my-app.main
@@ -108,9 +100,9 @@ The ClojureScript app requests data from the backend service and renders it (usi
   (GET (str config/base-url "/data") {:handler (fn [data] (reset! state :started))}))
 ```
 
-The ClojureScript tests start the app (with `render-app`) and check after 1 second if the network call suceeded and the right dom element was loaded:
+The ClojureScript tests start the app (with `render-app`) and check after one second if the network call suceeded and the right dom element was loaded:
 
-````
+````clojure
 (ns my-app.e2e-test
   (:require [cljs.test :refer-macros [async deftest is testing use-fixtures]]
             [reagent.core :as reagent]
@@ -141,3 +133,5 @@ The ClojureScript tests start the app (with `render-app`) and check after 1 seco
                      (done))
                  1000)))
 ```
+
+Having all that setup, to run the tests we use `lein test`.
