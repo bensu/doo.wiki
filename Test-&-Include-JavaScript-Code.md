@@ -17,7 +17,7 @@ For example, to include jQuery you would need the following config:
 
 and in your test file:
 
-```
+```clj
 (ns doo-with-deps.core
   (:require [cljs.test :refer-macros [deftest is testing]]
             [jquery.core]))
@@ -37,13 +37,12 @@ If you want to test a JavaScript function/module from ClojureScript you need the
  :cljsbuild {:builds
               {:test
                {:source-paths ["src"]
-                :compiler
-                {:main "js-test-in-cljs.test.runner"
-                 :foreign-libs [{:file "main.js"
-                                 :provides ["js.main"]}]
-                 :optimizations :none
-                 :output-to "resources/public/test/js/testable.js"
-                 :output-dir "resources/public/test/js"}}}}
+                :compiler {:main "js-test-in-cljs.test.runner"
+                           :foreign-libs [{:file "main.js"
+                                          :provides ["js.main"]}]
+                           :optimizations :none
+                           :output-to "resources/public/test/js/testable.js"
+                           :output-dir "resources/public/test/js"}}}}
 ```
 
 and in your test file:
