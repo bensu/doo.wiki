@@ -56,7 +56,7 @@ If the backend system uses Stuart Sierra's [component](https://github.com/stuart
 
 #### Why CORS is necessary
 
-In production, the compiled js files are served from a url and communicate with that same url (i.e. www.yourgreatsite.com). This is not true when testing with `doo` where the compiled js files are grabbed from the file system. Then the JavaScript files are loaded from `fs` while the REST endpoints are in `localhost`. For security reasons, a JavaScript file is only allowed to communicate with the url that served it unless CORS is allowed. `warp-cors` from [Ring CORS](https://github.com/r0man/ring-cors) is a ring middleware that allows CORS requests, and in general should not be allowed in production.
+In production, the compiled js files are served from a url and communicate with that same url (i.e. www.yourgreatsite.com). This is not true when testing with `doo` where the compiled js files are grabbed from the file system. Then the JavaScript files are loaded from `fs` while the REST endpoints are in `localhost`. For security reasons, a JavaScript file is only allowed to communicate with the url that served it unless CORS is allowed. `wrap-cors` from [Ring CORS](https://github.com/r0man/ring-cors) is a ring middleware that allows CORS requests, and in general should not be allowed in production.
 
 ### ClojureScript Setup (frontend)
 
